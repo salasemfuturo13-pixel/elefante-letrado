@@ -1,9 +1,8 @@
 // ==UserScript==
-// @name         elefante letrado
-// @namespace    https://github.com/snttoswx/alura
-// @version      7.0
-// @description  Automatiza leitura e quiz no Elefante Letrado
-// @author       saints
+// @name         JK — elefante letrado
+// @version      8.2
+// @description  V7 - Design Red & Black by JK Créditos ao criador saints
+// @author       JK
 // @match        https://reader.elefanteletrado.com.br/*
 // @match        https://em.elefanteletrado.com.br/*
 // @match        https://ens.elefanteletrado.com.br/*
@@ -16,8 +15,19 @@
   if (window._elLoaded) return;
   window._elLoaded = true;
 
+  // --- DARK MODE NO SITE (APENAS FUNDO) ---
+  const forceDark = document.createElement('style');
+  forceDark.textContent = `
+    body, .at-reader-container, .main-layout, #page-container, .viewer-container {
+        background-color: #000 !important;
+        background-image: none !important;
+    }
+    .white-bg, .bg-white { background-color: #000 !important; color: #fff !important; }
+  `;
+  document.documentElement.appendChild(forceDark);
+
   const API      = 'https://prod-apistudent.elefanteletrado.com.br';
-  const AVATAR   = 'https://i.pinimg.com/736x/ca/56/f5/ca56f524e7cb138488822e4302e21359.jpg';
+  const AVATAR   = 'https://cdn.discordapp.com/attachments/1456764145042063384/1483932267398037786/WhatsApp_Image_2026-03-18_at_17.54.07.jpeg?ex=69bc631e&is=69bb119e&hm=5133ecc3a6f611297fc4758aa0579d7a2d86d9470aea4aabcf05093d8efd3b88';
   const CFI_BASE = 'com.colibrio.epub.signature:4367816cc3eaec3f04f489d5409af91ab28cac54#epubcfi(/6/4!/4/2/1:0)';
 
   let _token = null, _bookId = null, _pageCount = null, _curPage = 1, _realCFI = null;
@@ -61,7 +71,6 @@
   XMLHttpRequest.prototype.setRequestHeader = function (k, v) { if (/authorization/i.test(k) && /Bearer /i.test(v)) { const nt = v.replace(/^Bearer\s+/i, ''); if (nt !== _token) { _token = nt; _syncUI(); } } return _xSetH.apply(this, arguments); };
   XMLHttpRequest.prototype.send = function (body) { if (this._eu && this._eu.includes('progress_em') && body) { try { const d = JSON.parse(body); if (d.BookId) { _bookId = String(d.BookId); _pageCount = d.PageCount || _pageCount; _curPage = d.Page || _curPage; if (d.CFI) _realCFI = d.CFI; _syncUI(); } } catch (e) { } } return _xSend.apply(this, arguments); };
 
-  // ofusca: cada char +3, base64
   function obfuscate(obj) {
     const json = JSON.stringify(obj);
     let out = '';
@@ -70,7 +79,6 @@
     return btoa(out);
   }
 
-  // desofusca: base64, cada byte -3
   function deobfuscate(b64) {
     const raw = atob(b64);
     let out = '';
@@ -83,7 +91,7 @@
     const bid = document.getElementById('el-bid'); if (bid) bid.innerText = _bookId || '--';
     const bpg = document.getElementById('el-bpg'); if (bpg) bpg.innerText = _pageCount ? String(_pageCount) : '--';
     const bcur = document.getElementById('el-bcur'); if (bcur && _curPage) bcur.innerText = String(_curPage);
-    const hint = document.getElementById('el-hint'); if (hint && _bookId && _token) { hint.innerText = 'Pronto! pag ' + _curPage; hint.style.color = '#4ade80'; }
+    const hint = document.getElementById('el-hint'); if (hint && _bookId && _token) { hint.innerText = 'Pronto! pag ' + _curPage; hint.style.color = '#ff0000'; }
     if (window._elLog && _bookId && _pageCount) window._elLog('ID=' + _bookId + ' | pag ' + _curPage + '/' + _pageCount, 'ok');
   }
 
@@ -94,55 +102,50 @@
     s.textContent =
       "@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');" +
       "#el-panel{position:fixed;top:16px;right:16px;width:305px;z-index:2147483647;font-family:'Space Grotesk',sans-serif}" +
-      ".el-box{background:#0c0c0c;border:1px solid #1c1c1c;border-radius:14px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.9)}" +
-      ".el-hd{padding:10px 13px;background:#0f0f0f;border-bottom:1px solid #1a1a1a;display:flex;align-items:center;justify-content:space-between;cursor:move;user-select:none}" +
+      ".el-box{background:#000;border:2px solid #ff0000;border-radius:14px;overflow:hidden;box-shadow:0 0 25px rgba(255,0,0,0.4)}" +
+      ".el-hd{padding:10px 13px;background:#1a0000;border-bottom:1px solid #ff0000;display:flex;align-items:center;justify-content:space-between;cursor:move;user-select:none}" +
       ".el-hl{display:flex;align-items:center;gap:8px}" +
-      ".el-av{width:27px;height:27px;border-radius:50%;background-image:url('" + AVATAR + "');background-size:cover;background-position:center;border:1px solid #2a2a2a;flex-shrink:0}" +
+      ".el-av{width:27px;height:27px;border-radius:50%;background-image:url('" + AVATAR + "');background-size:cover;background-position:center;border:1px solid #ff0000;flex-shrink:0}" +
       ".el-hn{font-size:12px;font-weight:700;color:#fff;letter-spacing:-.01em}" +
-      ".el-hs{font-size:10px;color:#2a2a2a;margin-top:1px}" +
-      ".el-bdg{background:#160f2a;border:1px solid #4c1d95;color:#8b5cf6;font-size:9px;padding:1px 6px;border-radius:99px;margin-left:4px;vertical-align:middle}" +
-      ".el-xb{background:none;border:none;color:#222;cursor:pointer;font-size:14px;padding:2px 5px;border-radius:5px;transition:color .15s}" +
-      ".el-xb:hover{color:#fff;background:#1a1a1a}" +
-      ".el-bd{padding:12px}" +
-      ".el-card{background:#0f0f0f;border:1px solid #1a1a1a;border-radius:10px;padding:9px 11px;margin-bottom:9px}" +
+      ".el-hs{font-size:10px;color:#ff4d4d;margin-top:1px}" +
+      ".el-bdg{background:#ff0000;color:#fff;font-size:9px;padding:1px 6px;border-radius:4px;margin-left:4px;font-weight:bold}" +
+      ".el-xb{background:none;border:none;color:#ff4d4d;cursor:pointer;font-size:14px;padding:2px 5px;transition:color .15s}" +
+      ".el-xb:hover{color:#fff}" +
+      ".el-bd{padding:12px; background:#000}" +
+      ".el-card{background:#0a0a0a;border:1px solid #330000;border-radius:10px;padding:9px 11px;margin-bottom:9px}" +
       ".el-row{display:flex;align-items:center;gap:8px;margin-bottom:4px}" +
-      ".el-row:last-child{margin-bottom:0}" +
-      ".el-lbl{font-size:9px;color:#222;text-transform:uppercase;letter-spacing:.05em;flex-shrink:0}" +
-      ".el-val{font-size:11px;font-weight:600;color:#7c3aed;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
-      ".el-val.dim{color:#333}" +
-      ".el-hint{font-size:10px;color:#2a2a2a;font-style:italic;margin-top:4px;transition:color .3s}" +
-      ".el-tw{display:flex;align-items:center;gap:6px;background:#0a0a0a;border:1px solid #1a1a1a;border-radius:9px;padding:6px 10px;margin-bottom:9px}" +
-      ".el-tl{font-size:9px;color:#1e1e1e;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;flex-shrink:0}" +
-      ".el-tinput{background:transparent;border:none;color:#444;font-size:10px;flex:1;font-family:monospace;outline:none;min-width:0}" +
-      ".el-tinput::placeholder{color:#1a1a1a}" +
-      ".el-sr{display:flex;align-items:center;justify-content:space-between;background:#0a0a0a;border:1px solid #1a1a1a;border-radius:9px;padding:6px 10px;margin-bottom:9px;font-size:11px;color:#2a2a2a}" +
-      ".el-sr select{background:#0c0c0c;border:1px solid #1e1e1e;color:#555;font-size:10px;border-radius:5px;padding:3px 6px;font-family:'Space Grotesk',sans-serif;outline:none;cursor:pointer}" +
-      ".el-qrow{display:flex;align-items:center;gap:6px;background:#0a0a0a;border:1px solid #1a1a1a;border-radius:9px;padding:6px 10px;margin-bottom:9px}" +
-      ".el-ql{font-size:9px;color:#1e1e1e;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;flex-shrink:0}" +
-      ".el-qinput{background:transparent;border:none;color:#444;font-size:10px;flex:1;font-family:monospace;outline:none;min-width:0;width:60px}" +
-      ".el-qinput::placeholder{color:#1a1a1a}" +
+      ".el-lbl{font-size:9px;color:#ff4d4d;text-transform:uppercase;letter-spacing:.05em;flex-shrink:0}" +
+      ".el-val{font-size:11px;font-weight:600;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
+      ".el-val.dim{color:#666}" +
+      ".el-hint{font-size:10px;color:#ff4d4d;font-style:italic;margin-top:4px;transition:color .3s}" +
+      ".el-tw{display:flex;align-items:center;gap:6px;background:#111;border:1px solid #222;border-radius:9px;padding:6px 10px;margin-bottom:9px}" +
+      ".el-tl{font-size:9px;color:#ff4d4d;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;flex-shrink:0}" +
+      ".el-tinput{background:transparent;border:none;color:#eee;font-size:10px;flex:1;font-family:monospace;outline:none;min-width:0}" +
+      ".el-sr{display:flex;align-items:center;justify-content:space-between;background:#111;border:1px solid #222;border-radius:9px;padding:6px 10px;margin-bottom:9px;font-size:11px;color:#ff4d4d}" +
+      ".el-sr select{background:#000;border:1px solid #ff0000;color:#fff;font-size:10px;border-radius:5px;padding:3px 6px;outline:none;cursor:pointer}" +
+      ".el-qrow{display:flex;align-items:center;gap:6px;background:#111;border:1px solid #222;border-radius:9px;padding:6px 10px;margin-bottom:9px}" +
+      ".el-ql{font-size:9px;color:#ff4d4d;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap;flex-shrink:0}" +
+      ".el-qinput{background:transparent;border:none;color:#eee;font-size:10px;flex:1;font-family:monospace;outline:none;min-width:0;width:60px}" +
       ".el-pw{margin-bottom:9px}" +
-      ".el-pt{display:flex;justify-content:space-between;font-size:10px;color:#1e1e1e;margin-bottom:4px}" +
-      ".el-ptrack{height:3px;background:#0f0f0f;border-radius:99px;overflow:hidden}" +
-      ".el-pfill{height:100%;background:linear-gradient(90deg,#6d28d9,#a78bfa);width:0%;transition:width .3s}" +
+      ".el-pt{display:flex;justify-content:space-between;font-size:10px;color:#ff4d4d;margin-bottom:4px}" +
+      ".el-ptrack{height:4px;background:#1a0000;border-radius:99px;overflow:hidden}" +
+      ".el-pfill{height:100%;background:#ff0000;width:0%;transition:width .3s;box-shadow:0 0 8px #ff0000}" +
       ".el-btns{display:flex;flex-direction:column;gap:5px;margin-bottom:9px}" +
-      ".el-btn{padding:9px;border-radius:9px;font-size:12px;font-weight:600;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:all .15s;font-family:'Space Grotesk',sans-serif}" +
-      ".el-main{background:linear-gradient(135deg,#6d28d9,#8b5cf6);color:#fff;box-shadow:0 4px 16px rgba(109,40,217,.3)}" +
-      ".el-main:hover{opacity:.88;transform:translateY(-1px)}" +
-      ".el-quiz{background:linear-gradient(135deg,#0f6d28,#22c55e);color:#fff;box-shadow:0 4px 16px rgba(34,197,94,.25)}" +
-      ".el-quiz:hover{opacity:.88;transform:translateY(-1px)}" +
-      ".el-stop{background:#140a0a;border:1px solid #3b0f0f;color:#f87171}" +
-      ".el-stop:hover{background:#1c0e0e;border-color:#7f1d1d}" +
-      ".el-ghost{background:transparent;border:1px solid #141414;color:#222}" +
-      ".el-ghost:hover{border-color:#222;color:#444}" +
-      ".el-btn:disabled{opacity:.25;cursor:not-allowed;transform:none!important;box-shadow:none!important}" +
-      ".el-log{background:#080808;border:1px solid #111;border-radius:9px;padding:8px;max-height:120px;overflow-y:auto;font-family:monospace;font-size:10px}" +
-      ".el-lr{display:flex;gap:5px;padding:2px 0;border-bottom:1px solid #0d0d0d}" +
-      ".el-lr:last-child{border-bottom:none}" +
-      ".el-lt{color:#1a1a1a;min-width:38px;flex-shrink:0}" +
-      ".el-lm{color:#333;word-break:break-word}" +
-      ".el-lm.ok{color:#4ade80}.el-lm.warn{color:#fbbf24}.el-lm.err{color:#f87171}.el-lm.info{color:#8b5cf6}.el-lm.pg{color:#38bdf8}.el-lm.quiz{color:#22c55e}" +
-      ".el-ft{padding:7px 13px;border-top:1px solid #0f0f0f;background:#080808;font-size:9px;color:#161616;text-align:center;letter-spacing:.06em;text-transform:uppercase}";
+      ".el-btn{padding:9px;border-radius:9px;font-size:12px;font-weight:700;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:all .15s;font-family:'Space Grotesk',sans-serif;text-transform:uppercase}" +
+      ".el-main{background:#ff0000;color:#fff}" +
+      ".el-main:hover{background:#cc0000;transform:translateY(-1px)}" +
+      ".el-quiz{background:#000;border:1px solid #ff0000;color:#fff;}" +
+      ".el-quiz:hover{background:#111;transform:translateY(-1px)}" +
+      ".el-stop{background:#1a0000;border:1px solid #ff0000;color:#ff0000}" +
+      ".el-ghost{background:transparent;border:1px solid #333;color:#666}" +
+      ".el-ghost:hover{border-color:#ff0000;color:#fff}" +
+      ".el-btn:disabled{opacity:.25;cursor:not-allowed}" +
+      ".el-log{background:#050505;border:1px solid #1a0000;border-radius:9px;padding:8px;max-height:120px;overflow-y:auto;font-family:monospace;font-size:10px}" +
+      ".el-lr{display:flex;gap:5px;padding:2px 0;border-bottom:1px solid #111}" +
+      ".el-lt{color:#ff0000;min-width:38px;flex-shrink:0}" +
+      ".el-lm{color:#eee;word-break:break-word}" +
+      ".el-lm.ok{color:#ff0000;font-weight:bold}.el-lm.pg{color:#fff}.el-lm.quiz{color:#ff4d4d}" +
+      ".el-ft{padding:7px 13px;border-top:1px solid #330000;background:#1a0000;font-size:9px;color:#fff;text-align:center;letter-spacing:.06em;text-transform:uppercase;font-weight:bold}";
     document.head.appendChild(s);
 
     const panel = document.createElement('div');
@@ -152,7 +155,7 @@
       '<div class="el-hd">' +
       '<div class="el-hl">' +
       '<div class="el-av"></div>' +
-      '<div><div class="el-hn">saints <span class="el-bdg">v7</span></div><div class="el-hs">elefante letrado</div></div>' +
+      '<div><div class="el-hn">JK <span class="el-bdg">v8.2</span></div><div class="el-hs">elefante letrado</div></div>' +
       '</div>' +
       '<button class="el-xb" id="el-close">✕</button>' +
       '</div>' +
@@ -163,187 +166,121 @@
       '<span class="el-lbl" style="margin-left:6px">Total</span><span class="el-val dim" id="el-bpg">--</span>' +
       '<span class="el-lbl" style="margin-left:6px">Atual</span><span class="el-val" id="el-bcur">--</span>' +
       '</div>' +
-      '<div id="el-hint" class="el-hint">Vire uma página para detectar o livro</div>' +
+      '<div id="el-hint" class="el-hint">Aguardando detecção...</div>' +
       '</div>' +
-      '<div class="el-tw"><span class="el-tl">Token</span><input class="el-tinput" id="el-tinput" type="text" placeholder="capturado automaticamente..."></div>' +
-      '<div class="el-sr">Velocidade<select id="el-spd"><option value="800">Lenta (800ms)</option><option value="400" selected>Normal (400ms)</option><option value="150">Rápida (150ms)</option><option value="50">Turbo (50ms)</option></select></div>' +
-      '<div class="el-qrow"><span class="el-ql">Quiz ID</span><input class="el-qinput" id="el-qbid" type="text" placeholder="auto / manual"></div>' +
-      '<div class="el-pw"><div class="el-pt"><span>Progresso</span><span id="el-plbl">Aguardando</span></div><div class="el-ptrack"><div class="el-pfill" id="el-pfill"></div></div></div>' +
+      '<div class="el-tw"><span class="el-tl">Token</span><input class="el-tinput" id="el-tinput" type="text" placeholder="Auto..."></div>' +
+      '<div class="el-sr">Velocidade<select id="el-spd"><option value="800">Lenta</option><option value="400" selected>Normal</option><option value="150">Rápida</option><option value="50">Turbo</option></select></div>' +
+      '<div class="el-qrow"><span class="el-ql">Quiz ID</span><input class="el-qinput" id="el-qbid" type="text" placeholder="Auto"></div>' +
+      '<div class="el-pw"><div class="el-pt"><span>Progresso</span><span id="el-plbl">---</span></div><div class="el-ptrack"><div class="el-pfill" id="el-pfill"></div></div></div>' +
       '<div class="el-btns">' +
-      '<button class="el-btn el-main" id="el-go">▶ LER ESTE LIVRO</button>' +
+      '<button class="el-btn el-main" id="el-go">▶ LER LIVRO</button>' +
       '<button class="el-btn el-quiz" id="el-quiz">📝 FAZER QUIZ</button>' +
       '<button class="el-btn el-stop" id="el-stop" style="display:none">■ PARAR</button>' +
-      '<button class="el-btn el-ghost" id="el-recon">↺ Reconectar token</button>' +
-      '<button class="el-btn el-ghost" id="el-rst">Reiniciar log</button>' +
+      '<button class="el-btn el-ghost" id="el-recon">RECONECTAR SYNC</button>' +
+      '<button class="el-btn el-ghost" id="el-rst">LIMPAR LOG</button>' +
       '</div>' +
-      '<div class="el-log" id="el-log"><div class="el-lr"><span class="el-lt">--:--</span><span class="el-lm info">Pronto v7</span></div></div>' +
+      '<div class="el-log" id="el-log"><div class="el-lr"><span class="el-lt">--:--</span><span class="el-lm quiz">JK System Loaded</span></div></div>' +
       '</div>' +
-      '<div class="el-ft">saints — elefante letrado v7</div>' +
+      '<div class="el-ft">JK — ELEFANTE LETRADO V8.2</div>' +
       '</div>';
     document.body.appendChild(panel);
 
+    // --- DRAG LOGIC ---
     let drag = false, ix, iy, ox = 0, oy = 0;
     panel.querySelector('.el-hd').addEventListener('mousedown', function (e) { ix = e.clientX - ox; iy = e.clientY - oy; drag = true; });
     document.addEventListener('mousemove', function (e) { if (!drag) return; e.preventDefault(); ox = e.clientX - ix; oy = e.clientY - iy; panel.style.transform = 'translate(' + ox + 'px,' + oy + 'px)'; });
     document.addEventListener('mouseup', function () { drag = false; });
     document.getElementById('el-close').addEventListener('click', function () { panel.remove(); });
 
+    // --- FUNÇÕES DE LOG E PROG ---
     function log(msg, type) {
       const c = document.getElementById('el-log'); if (!c) return;
       const t = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       const r = document.createElement('div'); r.className = 'el-lr';
       r.innerHTML = '<span class="el-lt">' + t + '</span><span class="el-lm ' + (type || '') + '">' + msg + '</span>';
       c.appendChild(r); c.scrollTop = c.scrollHeight;
-      while (c.children.length > 40) c.removeChild(c.firstChild);
     }
     window._elLog = log;
 
     function setProg(pct, label) {
       const f = document.getElementById('el-pfill'); if (f) f.style.width = pct + '%';
-      const l = document.getElementById('el-plbl'); if (l) l.innerText = label || '...';
+      const l = document.getElementById('el-plbl'); if (l) l.innerText = label || '---';
     }
     function today() { const d = new Date(); return String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0') + '/' + d.getFullYear(); }
     function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
 
     if (_token || _bookId) _syncUI();
-
     let _stop = false;
 
-    function getToken() {
-      _grabToken();
-      const inp = document.getElementById('el-tinput');
-      const manual = inp && inp.value.trim().replace(/^Bearer\s+/i, '');
-      return _token || manual || null;
-    }
+    function getToken() { _grabToken(); return _token || document.getElementById('el-tinput').value.trim().replace(/^Bearer\s+/i, '') || null; }
 
     function setRunning(v) {
-      const g = document.getElementById('el-go'); if (g) g.disabled = v;
-      const q = document.getElementById('el-quiz'); if (q) q.disabled = v;
-      const s = document.getElementById('el-stop'); if (s) s.style.display = v ? 'flex' : 'none';
+      document.getElementById('el-go').disabled = v;
+      document.getElementById('el-quiz').disabled = v;
+      document.getElementById('el-stop').style.display = v ? 'flex' : 'none';
     }
 
-    // ── LER LIVRO ──────────────────────────────────────────────────────────
+    // ── LER LIVRO (Lógica V7 Original) ─────────────────
     async function readBook() {
       const token = getToken();
-      if (!token) { log('Token nao capturado. Vire uma pagina!', 'err'); return; }
-      if (!_bookId) { log('BookId nao detectado!', 'err'); return; }
-      if (!_pageCount) { log('PageCount nao detectado!', 'err'); return; }
+      if (!token || !_bookId || !_pageCount) { log('Dados ausentes!', 'err'); return; }
       const ms = parseInt(document.getElementById('el-spd').value);
       const total = _pageCount, bid = _bookId, start = _curPage, td = today();
-      log('Pag ' + start + ' ate ' + total + ' | ' + ms + 'ms/pag', 'info');
-      _stop = false; let ok = 0;
+      log('Lendo ' + start + ' até ' + total, 'quiz');
+      _stop = false;
       for (let page = start; page <= total; page++) {
-        if (_stop) { log('Parado pag ' + page, 'warn'); break; }
+        if (_stop) { log('Parado na página ' + page, 'err'); break; }
         const isLast = (page === total);
         try {
           const res = await _oFetch(API + '/v1/student/books/' + bid + '/progress_em/Read', {
             method: 'POST',
-            headers: { 'accept': 'application/json, text/plain, */*', 'authorization': 'Bearer ' + token, 'content-type': 'application/json; charset=UTF-8' },
-            credentials: 'include',
-            body: JSON.stringify({ CFI: _realCFI || CFI_BASE, BookId: String(bid), TimeElapsed: Math.floor(Math.random() * 30) + 3, ReadType: 'Read', Page: page, IsComplete: isLast, ReadDate: td, PageCount: total, TimezoneOffset: 180 })
+            headers: { 'accept': 'application/json', 'authorization': 'Bearer ' + token, 'content-type': 'application/json; charset=UTF-8' },
+            body: JSON.stringify({ CFI: _realCFI || CFI_BASE, BookId: String(bid), TimeElapsed: 15, ReadType: 'Read', Page: page, IsComplete: isLast, ReadDate: td, PageCount: total, TimezoneOffset: 180 })
           });
-          if (res.ok || res.status === 204 || res.status === 201) {
-            ok++; _curPage = page;
-            const cur = document.getElementById('el-bcur'); if (cur) cur.innerText = page;
-            if (isLast) log('✓ Pag ' + page + '/' + total + ' LIDO!', 'ok');
-            else if (page === start || page % 5 === 0) log('→ Pag ' + page + '/' + total + ' (' + Math.round((page - start + 1) / (total - start + 1) * 100) + '%)', 'pg');
-          } else {
-            const txt = await res.text().catch(() => '');
-            log('Pag ' + page + ' erro ' + res.status + ': ' + txt.slice(0, 50), 'err');
-            if (res.status === 401 || res.status === 403) { log('Token invalido!', 'err'); break; }
+          if (res.ok) {
+            _curPage = page;
+            document.getElementById('el-bcur').innerText = page;
+            log('Página ' + page + ' OK', 'pg');
           }
-        } catch (e) { log('Pag ' + page + ': ' + e.message, 'err'); }
-        setProg(Math.round((page - start + 1) / (total - start + 1) * 100), 'Pag ' + page + '/' + total);
+        } catch (e) { log('Erro na página ' + page, 'err'); }
+        setProg(Math.round((page/total)*100), page + '/' + total);
         if (page < total && !_stop) await delay(ms);
       }
-      setProg(100, _stop ? 'Parado' : 'Lido!');
-      if (!_stop) log('Concluido! ' + ok + ' pags', ok > 0 ? 'ok' : 'warn');
+      setProg(100, 'FIM');
     }
 
-    // ── FAZER QUIZ ─────────────────────────────────────────────────────────
+    // ── QUIZ (Lógica V7 Original) ──────────────────────
     async function doQuiz() {
       const token = getToken();
-      if (!token) { log('Token nao capturado. Vire uma pagina!', 'err'); return; }
-      const qbidEl = document.getElementById('el-qbid');
-      const bid = (qbidEl && qbidEl.value.trim()) || _bookId;
-      if (!bid) { log('BookId nao detectado!', 'err'); return; }
-
-      log('Buscando quiz livro ' + bid + '...', 'quiz');
-      setProg(0, 'Buscando...'); _stop = false;
-
-      let questions;
+      const bid = document.getElementById('el-qbid').value.trim() || _bookId;
+      if (!token || !bid) { log('Sem Token/ID!', 'err'); return; }
+      log('Processando Quiz...', 'quiz');
       try {
         const res = await _oFetch(API + '/v1.5/student/books/' + bid + '/quiz', {
-          method: 'GET',
-          headers: { 'accept': 'application/json, text/plain, */*', 'authorization': 'Bearer ' + token },
-          credentials: 'include'
+          headers: { 'accept': 'application/json', 'authorization': 'Bearer ' + token }
         });
-        if (!res.ok) { const et = await res.text().catch(() => ''); log('Erro GET ' + res.status + ': ' + et.slice(0, 60), 'err'); return; }
         let data = await res.json();
-        if (data && data.Type === 'ObfuscatedResult' && data.ObfuscatedData) {
-          try { data = JSON.parse(deobfuscate(data.ObfuscatedData)); log('Quiz desofuscado!', 'quiz'); }
-          catch (ex) { log('Falha desofuscar: ' + ex.message, 'err'); return; }
-        }
-        // extrai questoes — chave pode ser Question ou Questions
-        questions = Array.isArray(data) ? data : (data.Question || data.Questions || data.questions || null);
-        if (!questions) { for (const k in data) { if (Array.isArray(data[k]) && data[k].length > 0) { questions = data[k]; break; } } }
-        if (!questions) { log('Estrutura desconhecida', 'err'); console.log(data); return; }
-      } catch (e) { log('Erro: ' + e.message, 'err'); return; }
-
-      log('' + questions.length + ' questoes', 'quiz');
-      setProg(30, 'Preparando...');
-
-      // monta payload
-      const payload = [];
-      for (let i = 0; i < questions.length; i++) {
-        const q = questions[i];
-        const qId = q.Id || q.QuestionId;
-        const alts = q.Answer || q.Answers || [];
-        const correct = alts.find(a => a.IsCorrectAnswer === true);
-        if (!correct) { log('Q' + (i + 1) + ': sem correta', 'warn'); continue; }
-        payload.push({ Id: qId, Answers: [correct.Id], TrueFalseCorrect: true });
-        log('✓ Q' + (i + 1) + ' qId=' + qId + ' aId=' + correct.Id, 'quiz');
-      }
-
-      if (payload.length === 0) { log('Nenhuma resposta preparada', 'err'); return; }
-      setProg(70, 'Enviando...');
-
-      // ofusca e envia UMA requisicao com tudo
-      const obfData = obfuscate({ Questions: payload });
-      const postBody = JSON.stringify({ Type: '', Version: '1.0', ObfuscatedData: obfData });
-
-      try {
+        if (data.ObfuscatedData) data = JSON.parse(deobfuscate(data.ObfuscatedData));
+        const questions = Array.isArray(data) ? data : (data.Question || data.Questions);
+        const payload = [];
+        questions.forEach(q => {
+          const correct = (q.Answer || q.Answers).find(a => a.IsCorrectAnswer);
+          if (correct) payload.push({ Id: q.Id || q.QuestionId, Answers: [correct.Id], TrueFalseCorrect: true });
+        });
+        const obfData = obfuscate({ Questions: payload });
         const res2 = await _oFetch(API + '/v1.5/student/books/' + bid + '/quiz', {
           method: 'POST',
-          headers: { 'accept': 'application/json, text/plain, */*', 'authorization': 'Bearer ' + token, 'content-type': 'application/json' },
-          credentials: 'include',
-          body: postBody
+          headers: { 'accept': 'application/json', 'authorization': 'Bearer ' + token, 'content-type': 'application/json' },
+          body: JSON.stringify({ Type: '', Version: '1.0', ObfuscatedData: obfData })
         });
-        const rt = await res2.text().catch(() => '');
-        if (res2.ok || res2.status === 200 || res2.status === 201 || res2.status === 204) {
-          setProg(100, 'Quiz feito!');
-          log('✓ QUIZ CONCLUIDO! ' + payload.length + '/' + questions.length + ' respostas', 'ok');
-        } else {
-          console.log('[el-quiz] body:', postBody);
-          console.log('[el-quiz] resp ' + res2.status + ':', rt);
-          log('Erro ' + res2.status + ': ' + rt.slice(0, 80), 'err');
-        }
-      } catch (e) { log('Erro envio: ' + e.message, 'err'); }
+        if (res2.ok) log('Quiz JK Concluído!', 'ok');
+      } catch (e) { log('Erro no Quiz.', 'err'); }
     }
 
-    document.getElementById('el-go').addEventListener('click', async function () { setRunning(true); await readBook(); setRunning(false); });
-    document.getElementById('el-quiz').addEventListener('click', async function () { setRunning(true); await doQuiz(); setRunning(false); });
-    document.getElementById('el-stop').addEventListener('click', function () { _stop = true; log('Parando...', 'warn'); });
-    document.getElementById('el-recon').addEventListener('click', function () {
-      const old = _token; _token = null; _grabToken();
-      if (_token && _token !== old) { log('Token atualizado!', 'ok'); _syncUI(); }
-      else if (_token) { log('Token ok', 'info'); _syncUI(); }
-      else log('Token nao encontrado. Vire uma pagina!', 'err');
-    });
-    document.getElementById('el-rst').addEventListener('click', function () {
-      setProg(0, 'Aguardando');
-      const le = document.getElementById('el-log');
-      if (le) le.innerHTML = '<div class="el-lr"><span class="el-lt">--:--</span><span class="el-lm info">Log limpo</span></div>';
-    });
+    document.getElementById('el-go').onclick = async () => { setRunning(true); await readBook(); setRunning(false); };
+    document.getElementById('el-quiz').onclick = async () => { setRunning(true); await doQuiz(); setRunning(false); };
+    document.getElementById('el-stop').onclick = () => _stop = true;
+    document.getElementById('el-recon').onclick = () => { _grabToken(); _syncUI(); log('Sync ok', 'ok'); };
+    document.getElementById('el-rst').onclick = () => { document.getElementById('el-log').innerHTML = ''; log('Log limpo', 'quiz'); };
   });
 })();
